@@ -1,0 +1,105 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and verify everything, but do not publish
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    uses: projectGloria/GloriaSetup/.github/workflows/app-check.yml@v0
+
+  build:
+    needs: check
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: desktop-windows-x64
+          cache-on-failure: true
+
+      - name: Cache sidecar binaries
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4
+        with:
+          path: |
+            src-tauri/binaries
+            src-tauri/resources
+          key: ${{ runner.os }}-sidecars-${{ hashFiles('scripts/sidecars.lock.json') }}
+
+      - name: Install frontend dependencies
+        shell: pwsh
+        run: npm ci
+
+      - name: Fetch and verify sidecars
+        shell: pwsh
+        run: ./scripts/fetch-sidecars.ps1
+
+      - name: Build OmniConvert binary
+        shell: pwsh
+        run: |
+          npx tauri build --no-bundle
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Stage app directory
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path stage | Out-Null
+
+          $exe = @("target/release/omniconvert.exe", "src-tauri/target/release/omniconvert.exe") |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $exe) { throw "Built omniconvert.exe not found." }
+          Copy-Item $exe (Join-Path stage "omniconvert.exe") -Force
+
+          foreach ($tool in 'ffmpeg', 'ffprobe', 'pandoc', 'typst') {
+            $src = "src-tauri/binaries/$tool-x86_64-pc-windows-msvc.exe"
+            if (-not (Test-Path $src)) { throw "Sidecar $src not found." }
+            Copy-Item $src (Join-Path stage "$tool.exe") -Force
+          }
+
+          $pdfium = "src-tauri/resources/pdfium.dll"
+          if (-not (Test-Path $pdfium)) { throw "Resource $pdfium not found." }
+          Copy-Item $pdfium (Join-Path stage "pdfium.dll") -Force
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: app
+          path: stage/
+          if-no-files-found: error
+
+  release:
+    needs: [check, build]
+    uses: projectGloria/GloriaSetup/.github/workflows/app-release.yml@v0
+    permissions:
+      contents: write
+    with:
+      version: ${{ needs.check.outputs.version }}
+      installer: ${{ needs.check.outputs.installer == 'true' }}
+      gloria_setup: ${{ needs.check.outputs.gloria_setup }}
+      dry_run: ${{ inputs.dry_run }}
