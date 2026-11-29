@@ -3254,7 +3254,7 @@ dependencies = [
 
 [[package]]
 name = "omniconvert"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "csv",
  "hound",

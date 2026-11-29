@@ -1,6 +1,6 @@
 [package]
 name = "omniconvert"
-version = "0.1.0"
+version = "0.1.2"
 description = "Offline universal file converter"
 edition.workspace = true
 rust-version.workspace = true

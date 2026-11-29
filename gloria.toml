@@ -1,6 +1,6 @@
 id                = "OmniConvert"
 name              = "OmniConvert"
-version           = "0.1.0"
+version           = "0.1.2"
 main_exe          = "omniconvert.exe"
 icon              = "src-tauri/icons/icon.ico"
 accent            = "#f59e0b"
