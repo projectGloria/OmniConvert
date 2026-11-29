@@ -1,7 +1,7 @@
 id                = "OmniConvert"
 name              = "OmniConvert"
 version           = "0.1.2"
-main_exe          = "omniconvert.exe"
+main_exe          = "OmniConvert.exe"
 icon              = "src-tauri/icons/icon.ico"
 accent            = "#f59e0b"
 description       = "Universal offline media & document converter"

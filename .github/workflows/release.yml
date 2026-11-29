@@ -72,10 +72,10 @@ jobs:
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force -Path stage | Out-Null
 
-          $exe = @("target/release/omniconvert.exe", "src-tauri/target/release/omniconvert.exe") |
+          $exe = @("target/release/OmniConvert.exe", "src-tauri/target/release/OmniConvert.exe") |
             Where-Object { Test-Path $_ } | Select-Object -First 1
-          if (-not $exe) { throw "Built omniconvert.exe not found." }
-          Copy-Item $exe (Join-Path stage "omniconvert.exe") -Force
+          if (-not $exe) { throw "Built OmniConvert.exe not found." }
+          Copy-Item $exe (Join-Path stage "OmniConvert.exe") -Force
 
           foreach ($tool in 'ffmpeg', 'ffprobe', 'pandoc', 'typst') {
             $src = "src-tauri/binaries/$tool-x86_64-pc-windows-msvc.exe"
