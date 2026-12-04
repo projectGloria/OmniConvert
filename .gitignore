@@ -1,24 +1,115 @@
-node_modules/
-dist/
-dist-web/
-# Built by `npm run build:wasm` (CI builds it fresh for Pages)
-src/platform/web/engine/
-*.log
+# Gloria files
+gloriaTools/
+AGENTS.md
+CLAUDE.md
 
-# Rust (workspace target dir lives at the root)
+# OS files
+.DS_Store
+.DS_Store?
+Thumbs.db
+Desktop.ini
+
+# Editors and IDEs
+.idea/
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.swp
+*.swo
+*~
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Node.js / JavaScript / TypeScript
+node_modules/
+.npm/
+.pnpm-store/
+.npm-debug.log*
+.yarn/*
+!.yarn/patches/
+!.yarn/plugins/
+!.yarn/releases/
+!.yarn/versions/
+dist/
+
+# Rust / Tauri
 /target/
 src-tauri/target/
-src-tauri/gen/schemas/
+src-tauri/gen/
+stage/
 
-# Sidecars & native libs — fetched by scripts/fetch-sidecars.ps1, never committed
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.python-version
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# .NET / C#
+bin/
+obj/
+*.pdb
+*.cache
+
+# C / C++ / CMake
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+
+# Java / Kotlin / Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.class
+*.jar
+*.war
+*.ear
+
+# Test and coverage output
+coverage/
+.nyc_output/
+
+# --- Repo-specific (kept by Brain) ---
+dist-web/
+src/platform/web/engine/
+src-tauri/gen/schemas/
 src-tauri/binaries/*
 !src-tauri/binaries/.gitkeep
 src-tauri/resources/*
 !src-tauri/resources/.gitkeep
-
-# Editor / OS
 .vscode/*
 !.vscode/extensions.json
-.DS_Store
-Thumbs.db
 [Dd]esktop.ini
